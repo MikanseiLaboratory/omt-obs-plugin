@@ -11,7 +11,8 @@ Works alongside the official C# [omtplugin](https://github.com/openmediatranspor
 
 - **OMT Source (Rust)** — receive audio/video from `omt://` sources
 - **Program / Preview send** — Tools → OMT Output Settings (Rust)
-- **OMT Dedicated Output (Rust)** — filter that sends a source or scene
+- **OMT Dedicated Output (Rust)** — filter that sends a source or scene, including its BGRA alpha channel
+- **OMT Audio Output Filter (Rust)** — audio-only filter for sending an audio source as its own OMT stream
 
 Receive sources can request the sender's Preview stream when the source is off Program, off Preview/Program, or always.
 
@@ -43,9 +44,10 @@ Zip packages are also attached if you prefer a manual copy.
 1. **Receive:** Add Source → OMT Source (Rust), pick or type an `omt://` URL.
 2. **Program:** Tools → OMT Output Settings (Rust) → enable Program Output (`OBS Output (Rust)`).
 3. **Preview:** enable Preview Output in the same dialog (`OBS Preview (Rust)`). Video only.
-4. **Filter:** Filters → OMT Dedicated Output (Rust). Name tokens: `${source}`, `${filter}`.
+4. **Filter:** Filters → OMT Dedicated Output (Rust). Name tokens: `${source}`, `${filter}`. Supports Embedded, Video Only, and Audio Only.
+5. **Audio channel:** Audio Filters → OMT Audio Output Filter (Rust). This filter sends only audio; add one filter to each audio source you want to send separately.
 
-Program and filter can send Embedded, Video Only, or Audio Only.
+Program output can send Embedded, Video Only, or Audio Only.
 
 ## Build
 
