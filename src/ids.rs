@@ -14,6 +14,7 @@ pub const SOURCE_ID: &str = "omtobs_source";
 pub const OUTPUT_ID: &str = "omtobs_output";
 pub const SETTINGS_ID: &str = "omtobs_output_settings";
 pub const FILTER_ID: &str = "omtobs_filter";
+pub const AUDIO_FILTER_ID: &str = "omtobs_audio_filter";
 
 pub const CONFIG_FILE: &str = "omt-obs-plugin.json";
 pub const OFFICIAL_PLUGIN_URL: &str = "https://github.com/openmediatransport/omtplugin";
@@ -36,6 +37,7 @@ pub const PROP_OFFICIAL_URL: &str = "omtobs_official_url";
 pub const DEFAULT_OUTPUT_NAME: &str = "OBS Output (Rust)";
 pub const DEFAULT_PREVIEW_NAME: &str = "OBS Preview (Rust)";
 pub const DEFAULT_FILTER_NAME: &str = "${source}";
+pub const DEFAULT_AUDIO_FILTER_NAME: &str = "${filter} (${source})";
 
 pub fn source_id() -> ObsString {
     obs_string!("omtobs_source")
@@ -48,6 +50,9 @@ pub fn settings_id() -> ObsString {
 }
 pub fn filter_id() -> ObsString {
     obs_string!("omtobs_filter")
+}
+pub fn audio_filter_id() -> ObsString {
+    obs_string!("omtobs_audio_filter")
 }
 
 pub fn apply_official_plugin_note_default(settings: &mut DataObj<'_>) {
@@ -88,7 +93,13 @@ mod tests {
 
     #[test]
     fn ids_do_not_collide_with_official_omtplugin() {
-        for id in [SOURCE_ID, OUTPUT_ID, SETTINGS_ID, FILTER_ID] {
+        for id in [
+            SOURCE_ID,
+            OUTPUT_ID,
+            SETTINGS_ID,
+            FILTER_ID,
+            AUDIO_FILTER_ID,
+        ] {
             assert!(
                 !OFFICIAL_IDS.contains(&id),
                 "OBS id {id} collides with official omtplugin"

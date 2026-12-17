@@ -3,10 +3,12 @@
 use log::{info, LevelFilter, Log, Metadata, Record};
 use obs_wrapper::frontend;
 use obs_wrapper::log::Logger;
+use obs_wrapper::obs_sys::OBS_SOURCE_VIDEO;
 use obs_wrapper::prelude::*;
 use obs_wrapper::source::Icon;
 use obs_wrapper::{obs_register_module, obs_string};
 
+mod audio_filter;
 mod bandwidth;
 mod channel;
 mod clock;
@@ -22,6 +24,7 @@ mod preview;
 mod receive;
 mod send_session;
 
+use audio_filter::OmtSendAudioFilter;
 use filter::OmtSendFilter;
 use output::{OmtOutput, OmtOutputSettings};
 use receive::OmtReceiveSource;
@@ -91,7 +94,7 @@ impl Module for OmtModule {
             .build();
         load_context.register_source(settings);
 
-        let filter = load_context
+        let mut filter = load_context
             .create_source_builder::<OmtSendFilter>()
             .enable_get_name()
             .enable_get_defaults()
@@ -104,7 +107,25 @@ impl Module for OmtModule {
             .enable_filter_remove()
             .with_icon(Icon::Camera)
             .build();
+        // OBS uses output_flags to choose the filter category. Keep the audio
+        // callback, but advertise this as a video/effect filter so it is
+        // available on scenes and visual sources. libobs still invokes
+        // filter_audio for audio flowing through the parent source.
+        filter.as_mut().output_flags = OBS_SOURCE_VIDEO;
         load_context.register_source(filter);
+
+        // Register a distinct audio-only filter for OBS's Audio Filters list.
+        let audio_filter = load_context
+            .create_source_builder::<OmtSendAudioFilter>()
+            .enable_get_name()
+            .enable_get_defaults()
+            .enable_get_properties()
+            .enable_update()
+            .enable_filter_audio()
+            .enable_filter_add()
+            .enable_filter_remove()
+            .build();
+        load_context.register_source(audio_filter);
 
         true
     }

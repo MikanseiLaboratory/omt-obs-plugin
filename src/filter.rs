@@ -264,10 +264,10 @@ impl VideoRenderSource for OmtSendFilter {
                 width: width as i32,
                 height: height as i32,
                 stride: (width * 4) as i32,
-                // TODO: Preserve alpha once the OMT VMX receiver supports
-                // alpha/high-bit-depth video. OBS has already composited this
-                // SDR surface, so it is currently encoded as opaque BGRX.
-                flags: VideoFlags::NONE,
+                // The captured surface is composited by OBS over transparent
+                // black, so retain its alpha channel. OBS textures use
+                // premultiplied alpha for compositing.
+                flags: VideoFlags::ALPHA | VideoFlags::PREMULTIPLIED,
                 frame_rate_n: self.fps_num as i32,
                 frame_rate_d: self.fps_den as i32,
                 aspect_ratio: width as f32 / height.max(1) as f32,
